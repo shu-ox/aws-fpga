@@ -32,9 +32,6 @@ module cl_firesim
 `include "cl_id_defines.vh" // CL ID defines required for all examples
 `include "cl_firesim.vh"
 
-  logic rst_main_n;
-  logic firesim_reset;
-
   logic [31:0] ocl_cc_awaddr;
   logic [2:0]  ocl_cc_awprot;
   logic        ocl_cc_awvalid;
