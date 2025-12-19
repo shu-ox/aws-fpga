@@ -243,6 +243,29 @@ module cl_firesim
     cl_sh_pcim_rready  = 'b0;
   end
 
+logic firesim_internal_clock;
+logic rst_firesim_n_sync;
+
+logic pre_sync_rst_n_firesim;
+
+clk_wiz_0_firesim firesim_clocking (
+  .clk_out1  (firesim_internal_clock),
+  .reset     (!rst_main_n),
+  .locked    (),
+  .clk_in1   (clk_main_a0)            // 250Mhz
+);
+
+always_ff @(negedge rst_main_n or posedge firesim_internal_clock) begin
+  if (!rst_main_n) begin
+    pre_sync_rst_n_firesim <= 1'b0;
+    rst_firesim_n_sync     <= 1'b0;
+  end
+  else begin
+    pre_sync_rst_n_firesim <= 1'b1;
+    rst_firesim_n_sync     <= pre_sync_rst_n_firesim;
+  end
+end
+
 //=============================================================================
 // FIRESIM INTEGRATION
 //=============================================================================
@@ -269,8 +292,8 @@ module cl_firesim
     .s_axi_rresp    (cl_ocl_rresp  ),
     .s_axi_rvalid   (cl_ocl_rvalid ),
     .s_axi_rready   (ocl_cl_rready ),
-    .m_axi_aclk     (clk_main_a0   ),
-    .m_axi_aresetn  (firesim_reset_n),
+    .m_axi_aclk     (firesim_internal_clock ),
+    .m_axi_aresetn  (rst_firesim_n_sync     ),
     .m_axi_awaddr   (ocl_cc_awaddr ),
     .m_axi_awprot   (ocl_cc_awprot ),
     .m_axi_awvalid  (ocl_cc_awvalid),
@@ -293,8 +316,8 @@ module cl_firesim
   );
 
   F1Shim FIRESIM_SHIM (
-    .clock                 (clk_main_a0           ),
-    .reset                 (firesim_reset         ),
+    .clock                 (firesim_internal_clock),
+    .reset                 (~rst_firesim_n_sync   ),
 
     .io_master_aw_ready     (ocl_cc_awready       ),
     .io_master_aw_valid     (ocl_cc_awvalid       ),
@@ -346,56 +369,58 @@ module cl_firesim
     .io_master_r_bits_id    (                     ),
     .io_master_r_bits_user  (                     ),
 
-    .io_dma_aw_ready        (cl_sh_dma_pcis_awready),
-    .io_dma_aw_valid        (sh_cl_dma_pcis_awvalid),
-    .io_dma_aw_bits_addr    (sh_cl_dma_pcis_awaddr ),
-    .io_dma_aw_bits_len     (sh_cl_dma_pcis_awlen  ),
-    .io_dma_aw_bits_size    (sh_cl_dma_pcis_awsize ),
-    .io_dma_aw_bits_burst   (sh_cl_dma_pcis_awburst),
-    .io_dma_aw_bits_lock    (sh_cl_dma_pcis_awlock ),
-    .io_dma_aw_bits_cache   (sh_cl_dma_pcis_awcache),
-    .io_dma_aw_bits_prot    (sh_cl_dma_pcis_awprot ),
-    .io_dma_aw_bits_qos     (sh_cl_dma_pcis_awqos  ),
-    .io_dma_aw_bits_region  (4'h0                 ),
-    .io_dma_aw_bits_id      (sh_cl_dma_pcis_awid[5:0]),
-    .io_dma_aw_bits_user    (1'h0                 ),
+    // DMA port - unused
+    .io_dma_aw_ready        (),
+    .io_dma_aw_valid        (),
+    .io_dma_aw_bits_addr    (),
+    .io_dma_aw_bits_len     (),
+    .io_dma_aw_bits_size    (),
+    .io_dma_aw_bits_burst   (),
+    .io_dma_aw_bits_lock    (),
+    .io_dma_aw_bits_cache   (),
+    .io_dma_aw_bits_prot    (),
+    .io_dma_aw_bits_qos     (),
+    .io_dma_aw_bits_region  (),
+    .io_dma_aw_bits_id      (),
+    .io_dma_aw_bits_user    (),
 
-    .io_dma_w_ready         (cl_sh_dma_pcis_wready),
-    .io_dma_w_valid         (sh_cl_dma_pcis_wvalid),
-    .io_dma_w_bits_data     (sh_cl_dma_pcis_wdata ),
-    .io_dma_w_bits_last     (sh_cl_dma_pcis_wlast ),
-    .io_dma_w_bits_id       (sh_cl_dma_pcis_wid[5:0]),
-    .io_dma_w_bits_strb     (sh_cl_dma_pcis_wstrb ),
-    .io_dma_w_bits_user     (1'h0                 ),
+    .io_dma_w_ready         (),
+    .io_dma_w_valid         (),
+    .io_dma_w_bits_data     (),
+    .io_dma_w_bits_last     (),
+    .io_dma_w_bits_id       (),
+    .io_dma_w_bits_strb     (),
+    .io_dma_w_bits_user     (),
 
-    .io_dma_b_ready         (sh_cl_dma_pcis_bready),
-    .io_dma_b_valid         (cl_sh_dma_pcis_bvalid),
-    .io_dma_b_bits_resp     (cl_sh_dma_pcis_bresp ),
-    .io_dma_b_bits_id       (firesim_dma_bid      ),
-    .io_dma_b_bits_user     (                     ),
+    .io_dma_b_ready         (),
+    .io_dma_b_valid         (),
+    .io_dma_b_bits_resp     (),
+    .io_dma_b_bits_id       (),
+    .io_dma_b_bits_user     (),
 
-    .io_dma_ar_ready        (cl_sh_dma_pcis_arready),
-    .io_dma_ar_valid        (sh_cl_dma_pcis_arvalid),
-    .io_dma_ar_bits_addr    (sh_cl_dma_pcis_araddr ),
-    .io_dma_ar_bits_len     (sh_cl_dma_pcis_arlen  ),
-    .io_dma_ar_bits_size    (sh_cl_dma_pcis_arsize ),
-    .io_dma_ar_bits_burst   (sh_cl_dma_pcis_arburst),
-    .io_dma_ar_bits_lock    (sh_cl_dma_pcis_arlock ),
-    .io_dma_ar_bits_cache   (sh_cl_dma_pcis_arcache),
-    .io_dma_ar_bits_prot    (sh_cl_dma_pcis_arprot ),
-    .io_dma_ar_bits_qos     (sh_cl_dma_pcis_arqos  ),
-    .io_dma_ar_bits_region  (4'h0                 ),
-    .io_dma_ar_bits_id      (sh_cl_dma_pcis_arid[5:0]),
-    .io_dma_ar_bits_user    (1'h0                 ),
+    .io_dma_ar_ready        (),
+    .io_dma_ar_valid        (),
+    .io_dma_ar_bits_addr    (),
+    .io_dma_ar_bits_len     (),
+    .io_dma_ar_bits_size    (),
+    .io_dma_ar_bits_burst   (),
+    .io_dma_ar_bits_lock    (),
+    .io_dma_ar_bits_cache   (),
+    .io_dma_ar_bits_prot    (),
+    .io_dma_ar_bits_qos     (),
+    .io_dma_ar_bits_region  (),
+    .io_dma_ar_bits_id      (),
+    .io_dma_ar_bits_user    (),
 
-    .io_dma_r_ready         (sh_cl_dma_pcis_rready),
-    .io_dma_r_valid         (cl_sh_dma_pcis_rvalid),
-    .io_dma_r_bits_resp     (cl_sh_dma_pcis_rresp ),
-    .io_dma_r_bits_data     (cl_sh_dma_pcis_rdata ),
-    .io_dma_r_bits_last     (cl_sh_dma_pcis_rlast ),
-    .io_dma_r_bits_id       (firesim_dma_rid      ),
-    .io_dma_r_bits_user     (firesim_dma_ruser    ),
+    .io_dma_r_ready         (),
+    .io_dma_r_valid         (),
+    .io_dma_r_bits_resp     (),
+    .io_dma_r_bits_data     (),
+    .io_dma_r_bits_last     (),
+    .io_dma_r_bits_id       (),
+    .io_dma_r_bits_user     (),
 
+    // DDR
     .io_slave_0_aw_ready    (fsim_ddr_awready     ),
     .io_slave_0_aw_valid    (fsim_ddr_awvalid     ),
     .io_slave_0_aw_bits_id  (fsim_ddr_awid        ),
@@ -440,8 +465,8 @@ module cl_firesim
   );
 
   axi_clock_converter_dramslim AXI_CLOCK_CONVERTER_DRAMSLIM (
-    .s_axi_aclk     (clk_main_a0            ),
-    .s_axi_aresetn  (firesim_reset_n        ),
+    .s_axi_aclk     (firesim_internal_clock ),
+    .s_axi_aresetn  (rst_firesim_n_sync     ),
     .s_axi_awid     (fsim_ddr_awid          ),
     .s_axi_awaddr   ({30'b0, fsim_ddr_awaddr}),
     .s_axi_awlen    (fsim_ddr_awlen         ),
@@ -754,6 +779,11 @@ module cl_firesim
     PCIE_RP_TXP    = 'b0;
     PCIE_RP_TXN    = 'b0;
   end
+  //////////////////////////////////////////////////////////////////
+  // clk & rst
+  // clk_main_a0 = 250Mhz
+  //   clk_main_a0 & rst_main_n -> clk_wiz_0_firesim(clk_in1, reset) ->
+  //    clk_out1,locked -> clock
 
   //////////////////////////////////////////////////////////////////
   // OCL_CL         32bit <-> F1Shim ctrl    - need cross clock
