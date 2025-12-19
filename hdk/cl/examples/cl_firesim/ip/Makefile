@@ -5,6 +5,7 @@ FPGA_PART ?= xcvu47p-fsvh2892-2-e
 IP_TCL_FILES += axi_clock_converter_ocl.tcl
 IP_TCL_FILES += axi_clock_converter_dramslim.tcl
 IP_TCL_FILES += axi_dwidth_converter_512_64.tcl
+IP_TCL_FILES += clk_wiz_0_firesim.tcl
 
 all: gen_ip.tcl
 	vivado -mode batch -source gen_ip.tcl -nojournal 
