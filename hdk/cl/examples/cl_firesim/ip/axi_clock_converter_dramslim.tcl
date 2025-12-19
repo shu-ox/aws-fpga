@@ -7,6 +7,7 @@ set_property -dict [list \
     CONFIG.PROTOCOL {AXI4} \
     CONFIG.ACLK_ASYNC {1} \
     CONFIG.ID_WIDTH {16} \
+    CONFIG.DATA_WIDTH {64} \
 ] [get_ips $name]
 
 generate_target synthesis [get_files [get_property IP_FILE [get_ips $name]]]
