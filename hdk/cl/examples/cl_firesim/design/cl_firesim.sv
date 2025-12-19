@@ -30,7 +30,7 @@ module cl_firesim
     );
 
 `include "cl_id_defines.vh" // CL ID defines required for all examples
-`include "CL_TEMPLATE_defines.vh"
+`include "cl_firesim.vh"
 
 
 //=============================================================================
@@ -305,4 +305,9 @@ module cl_firesim
     PCIE_RP_TXN    = 'b0;
   end
 
+  //////////////////////////////////////////////////////////////////
+  // OCL_CL         32bit <-> F1Shim ctrl    - need cross clock
+  //  F1<->axi_clock_converter_ocl<->ocl
+  // cl_sh_ddr_axi 512bit <-> F1Shim ddrport - need cross clock
+  //  F1<->axi_clock_converter_dramslim<->axi_dwidth_converter_0<->ddr
 endmodule // CL_TEMPLATE
