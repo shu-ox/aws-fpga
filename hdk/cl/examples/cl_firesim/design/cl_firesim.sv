@@ -32,7 +32,7 @@ module cl_firesim
 `include "cl_id_defines.vh" // CL ID defines required for all examples
 `include "cl_firesim.vh"
 
-  logic firesim_reset_n;
+  logic rst_main_n;
   logic firesim_reset;
 
   logic [31:0] ocl_cc_awaddr;
@@ -173,8 +173,6 @@ module cl_firesim
   logic         ddr_axi_rvalid;
   logic         ddr_axi_rready;
 
-  assign firesim_reset_n = rst_main_n & ~sh_cl_flr_assert;
-  assign firesim_reset = ~firesim_reset_n;
   assign cl_sh_dma_pcis_bid = {10'b0, firesim_dma_bid};
   assign cl_sh_dma_pcis_rid = {10'b0, firesim_dma_rid};
   assign cl_sh_dma_pcis_ruser = {63'b0, firesim_dma_ruser};
@@ -185,7 +183,6 @@ module cl_firesim
 //=============================================================================
 
   always_comb begin
-     cl_sh_flr_done    = 'b1;
      cl_sh_status0     = 'b0;
      cl_sh_status1     = 'b0;
      cl_sh_status2     = 'b0;
@@ -272,7 +269,7 @@ end
 
   axi_clock_converter_ocl AXI_CLOCK_CONVERTER_OCL (
     .s_axi_aclk     (clk_main_a0   ),
-    .s_axi_aresetn  (firesim_reset_n),
+    .s_axi_aresetn  (rst_main_n    ),
     .s_axi_awaddr   (ocl_cl_awaddr ),
     .s_axi_awprot   (3'b000        ),
     .s_axi_awvalid  (ocl_cl_awvalid),
@@ -507,7 +504,7 @@ end
     .s_axi_rvalid   (fsim_ddr_rvalid        ),
     .s_axi_rready   (fsim_ddr_rready        ),
     .m_axi_aclk     (clk_main_a0            ),
-    .m_axi_aresetn  (firesim_reset_n        ),
+    .m_axi_aresetn  (rst_main_n             ),
     .m_axi_awid     (dramslim_awid          ),
     .m_axi_awaddr   (dramslim_awaddr        ),
     .m_axi_awlen    (dramslim_awlen         ),
@@ -551,7 +548,7 @@ end
 
   axi_dwidth_converter_512_64 AXI_DWIDTH_CONVERTER_512_64 (
     .s_axi_aclk     (clk_main_a0       ),
-    .s_axi_aresetn  (firesim_reset_n   ),
+    .s_axi_aresetn  (rst_main_n        ),
     .s_axi_awid     (dramslim_awid     ),
     .s_axi_awaddr   (dramslim_awaddr   ),
     .s_axi_awlen    (dramslim_awlen    ),
@@ -662,9 +659,9 @@ end
    SH_DDR
      (
       .clk                       (clk_main_a0 ),
-      .rst_n                     (firesim_reset_n),
+      .rst_n                     (rst_main_n  ),
       .stat_clk                  (clk_main_a0 ),
-      .stat_rst_n                (firesim_reset_n),
+      .stat_rst_n                (rst_main_n  ),
       .CLK_DIMM_DP               (CLK_DIMM_DP ),
       .CLK_DIMM_DN               (CLK_DIMM_DN ),
       .M_ACT_N                   (M_ACT_N     ),
@@ -766,6 +763,22 @@ end
     hbm_apb_prdata_0  = 'b0;
     hbm_apb_pslverr_0 = 'b0;
   end
+
+///////////////////////////////////////////////////////////////////////
+///////////////// FLR resposne ////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////
+
+  logic sh_cl_flr_assert_q = 'b0;
+
+  // Auto FLR response
+  always_ff @(posedge clk_main_a0)
+    if (!rst_main_n) begin
+      sh_cl_flr_assert_q <= 0;
+      cl_sh_flr_done     <= 0;
+    end else begin
+      sh_cl_flr_assert_q <= sh_cl_flr_assert;
+      cl_sh_flr_done     <= sh_cl_flr_assert_q && !cl_sh_flr_done;
+    end
 
 //=============================================================================
 //
