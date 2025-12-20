@@ -6,4 +6,5 @@ set_property -dict [list \
     CONFIG.ACLK_ASYNC {1} \
 ] [get_ips axi_clock_converter_ocl]
 
-generate_target synthesis [get_files [get_property IP_FILE [get_ips axi_clock_converter_ocl]]]
+generate_target all [get_files [get_property IP_FILE [get_ips axi_clock_converter_ocl]]]
+synth_ip [get_ips axi_clock_converter_ocl] 

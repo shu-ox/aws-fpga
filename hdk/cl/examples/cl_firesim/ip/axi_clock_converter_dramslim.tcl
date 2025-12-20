@@ -10,4 +10,5 @@ set_property -dict [list \
     CONFIG.DATA_WIDTH {64} \
 ] [get_ips $name]
 
-generate_target synthesis [get_files [get_property IP_FILE [get_ips $name]]]
+generate_target all [get_files [get_property IP_FILE [get_ips $name]]]
+synth_ip [get_ips $name] 

@@ -11,8 +11,8 @@ all: gen_ip.tcl
 	vivado -mode batch -source gen_ip.tcl -nojournal 
 
 gen_ip.tcl: Makefile ${IP_TCL_FILES}
-	echo "create_project -force -part $(FPGA_PART) $(PROJECT)" > $@
+	echo "create_project -force -part $(FPGA_PART) -in_memory" > $@
 	for x in $(IP_TCL_FILES); do echo "source $$x" >> $@; done
 
 clean:
-	true
+	rm -fr .gen/
