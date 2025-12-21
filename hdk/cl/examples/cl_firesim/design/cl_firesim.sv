@@ -237,8 +237,8 @@ module cl_firesim
     cl_sh_pcim_rready  = 'b0;
   end
 
-logic firesim_internal_clock;
-logic rst_firesim_n_sync;
+(* dont_touch = "true" *) logic firesim_internal_clock;
+(* dont_touch = "true" *) logic rst_firesim_n_sync;
 
 logic pre_sync_rst_n_firesim;
 
@@ -309,7 +309,7 @@ end
     .m_axi_rready   (ocl_cc_rready )
   );
 
-  F1Shim FIRESIM_SHIM (
+  F1Shim firesim_top (
     .clock                 (firesim_internal_clock),
     .reset                 (~rst_firesim_n_sync   ),
 

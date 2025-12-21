@@ -17,3 +17,14 @@
 
 
 # Add timing constraints here
+create_generated_clock -name BaseClock -source [get_pins -of [get_clocks host_clock]] [get_pins firesim_top/top/sim/target/OxRvxSimtHarness_/RationalClockBridge_clocks_0_buffer/O] -divide_by 1
+set_multicycle_path 1 -setup -from [get_clocks BaseClock] -to [get_clocks BaseClock]
+set_multicycle_path 0 -hold  -from [get_clocks BaseClock] -to [get_clocks BaseClock]
+
+set_clock_groups -asynchronous \
+  -group [get_clocks clk_out1_clk_wiz_0_firesim_1] \
+  -group [get_clocks BaseClock]
+
+set_clock_groups -asynchronous \
+  -group [get_clocks clk_out1_clk_wiz_0_firesim_1] \
+  -group [get_clocks clk]
