@@ -728,11 +728,120 @@ end
 //=============================================================================
 // VIRTUAL JTAG
 //=============================================================================
+`ifndef DISABLE_VJTAG_DEBUG
+ cl_debug_bridge CL_DEBUG_BRIDGE (
+      .clk                     (clk_main_a0),
+      .S_BSCAN_drck            (drck       ),
+      .S_BSCAN_shift           (shift      ),
+      .S_BSCAN_tdi             (tdi        ),
+      .S_BSCAN_update          (update     ),
+      .S_BSCAN_sel             (sel        ),
+      .S_BSCAN_tdo             (tdo        ),
+      .S_BSCAN_tms             (tms        ),
+      .S_BSCAN_tck             (tck        ),
+      .S_BSCAN_runtest         (runtest    ),
+      .S_BSCAN_reset           (reset      ),
+      .S_BSCAN_capture         (capture    ),
+      .S_BSCAN_bscanid_en      (bscanid_en )
+   );
 
-  always_comb begin
-    tdo = 'b0;
-  end
+  ila_1 CL_OCL_DBG (
+                   .clk    (firesim_internal_clock),
+                   .probe0 (ocl_cc_awvalid),
+                   .probe1 ({32'b0, ocl_cc_awaddr}),
+                   .probe2 (2'b0),
+                   .probe3 (ocl_cc_awready),
+                   .probe4 (ocl_cc_wvalid),
+                   .probe5 ({60'b0, ocl_cc_wstrb}),
+                   .probe6 (ocl_cc_wvalid),
+                   .probe7 (ocl_cc_wready),
+                   .probe8 (1'b0),
+                   .probe9 (1'b0),
+                   .probe10 ({480'b0, ocl_cc_wdata}),
+                   .probe11 (1'b0),
+                   .probe12 (ocl_cc_arready),
+                   .probe13 (2'b0),
+                   .probe14 ({480'b0, ocl_cc_rdata}),
+                   .probe15 ({32'b0, ocl_cc_araddr}),
+                   .probe16 (ocl_cc_arvalid),
+                   .probe17 (3'b0),
+                   .probe18 (3'b0),
+                   .probe19 (16'b0),
+                   .probe20 (16'b0),
+                   .probe21 (8'b0),
+                   .probe22 (ocl_cc_rvalid),
+                   .probe23 (3'b0),
+                   .probe24 (ocl_cc_rresp),
+                   .probe25 (16'b0),
+                   .probe26 (ocl_cc_rvalid),
+                   .probe27 (8'b0),
+                   .probe28 (3'b0),
+                   .probe29 (ocl_cc_bresp),
+                   .probe30 (ocl_cc_rready),
+                   .probe31 (4'b0),
+                   .probe32 (4'b0),
+                   .probe33 (4'b0),
+                   .probe34 (4'b0),
+                   .probe35 (ocl_cc_bvalid),
+                   .probe36 (4'b0),
+                   .probe37 (4'b0),
+                   .probe38 (16'b0),
+                   .probe39 (ocl_cc_bready),
+                   .probe40 (1'b0),
+                   .probe41 (1'b0),
+                   .probe42 (1'b0),
+                   .probe43 (1'b0)
+                   );
 
+  ila_1 CL_DDR_DBG (
+                   .clk    (clk_main_a0),
+                   .probe0 (ddr_axi_awvalid),
+                   .probe1 (ddr_axi_awaddr),
+                   .probe2 (2'b0),
+                   .probe3 (ddr_axi_awready),
+                   .probe4 (ddr_axi_wvalid),
+                   .probe5 (ddr_axi_wstrb),
+                   .probe6 (ddr_axi_wlast),
+                   .probe7 (ddr_axi_wready),
+                   .probe8 (1'b0),
+                   .probe9 (1'b0),
+                   .probe10 (ddr_axi_wdata),
+                   .probe11 (1'b0),
+                   .probe12 (ddr_axi_arready),
+                   .probe13 (2'b0),
+                   .probe14 (ddr_axi_rdata),
+                   .probe15 (ddr_axi_araddr),
+                   .probe16 (ddr_axi_arvalid),
+                   .probe17 (3'b0),
+                   .probe18 (3'b0),
+                   .probe19 (16'b0),
+                   .probe20 (16'b0),
+                   .probe21 (ddr_axi_awlen),
+                   .probe22 (ddr_axi_rlast),
+                   .probe23 (3'b0),
+                   .probe24 (ddr_axi_rresp),
+                   .probe25 (16'b0),
+                   .probe26 (ddr_axi_rvalid),
+                   .probe27 (ddr_axi_arlen),
+                   .probe28 (3'b0),
+                   .probe29 (ddr_axi_bresp),
+                   .probe30 (ddr_axi_rready),
+                   .probe31 (4'b0),
+                   .probe32 (4'b0),
+                   .probe33 (4'b0),
+                   .probe34 (4'b0),
+                   .probe35 (ddr_axi_bvalid),
+                   .probe36 (4'b0),
+                   .probe37 (4'b0),
+                   .probe38 (16'b0),
+                   .probe39 (ddr_axi_bready),
+                   .probe40 (1'b0),
+                   .probe41 (1'b0),
+                   .probe42 (1'b0),
+                   .probe43 (1'b0)
+                   );
+
+`endif //  `ifndef DISABLE_VJTAG_DEBUG
 //=============================================================================
 // HBM MONITOR IO
 //=============================================================================
