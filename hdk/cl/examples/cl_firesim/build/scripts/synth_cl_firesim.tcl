@@ -56,7 +56,7 @@ read_ip_proc $CL_DIR "axi_clock_converter_ocl"
 read_ip_proc $CL_DIR "axi_clock_converter_dramslim"
 read_ip_proc $CL_DIR "axi_dwidth_converter_512_64"
 
-read_checkpoint ../../../../../../../fpga/F1Shim.dcp
+read_checkpoint ../../../../../../../fpga/F1Shim_xcvu47p-fsvh2892-2-e.dcp
 #---- User would uncomment and/or list IPs required in their design ----
 
 ## DDR IP
